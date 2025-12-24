@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../../../main.db"
+}
+
+model User {
+  id               Int      @id @default(autoincrement())
+  email            String   @unique
+  password         String
+  binanceApiKey    String? // In real app, this should be encrypted
+  binanceSecretKey String? // In real app, this should be encrypted
+  createdAt        DateTime @default(now())
+  orders           Order[]
+}
+
+model Order {
+  id        String   @id @default(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  symbol    String
+  side      String
+  type      String
+  quantity  Float
+  price     Float?
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  events    OrderEvent[]
+}
+
+model OrderEvent {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  status    String
+  timestamp DateTime @default(now())
+}
